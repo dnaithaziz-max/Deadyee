@@ -12,16 +12,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download AML SDK headers
+      - name: Download AML and CLEO SDK headers
         run: |
-          wget -q -O aml.zip https://github.com
-          unzip -q aml.zip
+          git clone --depth 1 https://github.com
+          git clone --depth 1 https://github.com
           mkdir -p jni
-          cp -r AndroidModLoader-main/mod jni/mod
-
-      - name: Download CLEO interface header
-        run: |
-          wget -q -O jni/cleo.h https://githubusercontent.com
+          cp -r AndroidModLoader/mod jni/mod
+          cp GTA_CLEOMod/cleo.h jni/cleo.h
 
       - name: Setup Android NDK
         uses: nttld/setup-ndk@v1
