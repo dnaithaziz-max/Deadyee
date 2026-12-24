@@ -18,9 +18,10 @@ jobs:
         run: |
           gh repo clone RusJJ/AndroidModLoader -- --depth 1
           gh repo clone AndroidModLoader/GTA_CLEOMod -- --depth 1
-          mkdir -p jni
-          cp -r AndroidModLoader/mod jni/mod
-          cp GTA_CLEOMod/cleo.h jni/cleo.h
+          mkdir -p jni/include jni/mod
+          cp -r AndroidModLoader/include/* jni/include/
+          cp AndroidModLoader/mod/*.cpp jni/mod/
+          cp GTA_CLEOMod/cleo.h jni/include/cleo.h
 
       - name: Setup Android NDK
         uses: nttld/setup-ndk@v1
