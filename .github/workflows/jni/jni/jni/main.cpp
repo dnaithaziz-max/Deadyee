@@ -25,35 +25,35 @@ static void LoadDeadeyeConfig()
     if (gSlowMoSpeed < 0.10f) gSlowMoSpeed = 0.10f;
     if (gSlowMoSpeed > 0.80f) gSlowMoSpeed = 0.80f;
     pSlowMo->SetFloat(gSlowMoSpeed);
-    delete pSlowMo;
+    cfg->ClearLast();
 
     ConfigEntry* pMaxTargets = cfg->Bind("MaxTargets", 4, "Settings");
     gMaxTargets = pMaxTargets->GetInt();
     if (gMaxTargets < 1) gMaxTargets = 1;
     if (gMaxTargets > 4) gMaxTargets = 4;
     pMaxTargets->SetInt(gMaxTargets);
-    delete pMaxTargets;
+    cfg->ClearLast();
 
     ConfigEntry* pDuration = cfg->Bind("DurationSeconds", 5, "Settings");
     int durationSec = pDuration->GetInt();
     if (durationSec < 1) durationSec = 1;
     if (durationSec > 15) durationSec = 15;
     pDuration->SetInt(durationSec);
-    delete pDuration;
+    cfg->ClearLast();
 
     ConfigEntry* pRadius = cfg->Bind("ScanRadius", 55.0f, "Settings");
     gScanRadius = pRadius->GetFloat();
     if (gScanRadius < 15.0f) gScanRadius = 15.0f;
     if (gScanRadius > 120.0f) gScanRadius = 120.0f;
     pRadius->SetFloat(gScanRadius);
-    delete pRadius;
+    cfg->ClearLast();
 
     ConfigEntry* pWidget = cfg->Bind("HudWidgetID", 37, "Settings");
     gHudWidgetID = pWidget->GetInt();
     if (gHudWidgetID < 1) gHudWidgetID = 1;
     if (gHudWidgetID > 200) gHudWidgetID = 200;
     pWidget->SetInt(gHudWidgetID);
-    delete pWidget;
+    cfg->ClearLast();
 
     cfg->Save();
 
@@ -72,25 +72,19 @@ static void Opcode_GetDeadeyeConfig(void* handle, uint32_t* ip, uint16_t opcode,
     cleo->GetPointerToScriptVar(handle)->i = gHudWidgetID;
 }
 
-static void TryInitCleoBridge()
+extern "C" void OnModPreLoad()
 {
-    if (gOpcodeRegistered) return;
+    logger->SetTag("Deadeye64");
+}
+
+extern "C" void OnModLoad()
+{
+    LoadDeadeyeConfig();
     cleo = (cleo_ifs_t*)GetInterface("CLEO");
-    if (cleo)
+    if (cleo && !gOpcodeRegistered)
     {
         cleo->RegisterOpcode(0x0D01, Opcode_GetDeadeyeConfig);
         gOpcodeRegistered = true;
         logger->Info("Deadeye 64-bit CLEO bridge registered (0x0D01).");
     }
-}
-
-ON_MOD_PRELOAD()
-{
-    logger->SetTag("Deadeye64");
-}
-
-ON_MOD_LOAD()
-{
-    LoadDeadeyeConfig();
-    TryInitCleoBridge();
 }
