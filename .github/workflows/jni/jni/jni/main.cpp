@@ -3,7 +3,7 @@
 #include <mod/config.h>
 #include "cleo.h"
 
-MYMODCFGNAME(net.custom.deadeye, Deadeye 64bit, 1.0, Custom, Deadeye)
+MYMODCFG(net.custom.deadeye, Deadeye 64bit, 1.0, Custom)
 
 BEGIN_DEPLIST()
     ADD_DEPENDENCY_VER(net.rusjj.aml, 1.0.2.1)
@@ -21,33 +21,42 @@ static int   gHudWidgetID = 37;
 static void LoadDeadeyeConfig()
 {
     ConfigEntry* pSlowMo = cfg->Bind("SlowMoSpeed", 0.25f, "Settings");
-    pSlowMo->Clamp(0.10f, 0.80f);
     gSlowMoSpeed = pSlowMo->GetFloat();
+    if (gSlowMoSpeed < 0.10f) gSlowMoSpeed = 0.10f;
+    if (gSlowMoSpeed > 0.80f) gSlowMoSpeed = 0.80f;
+    pSlowMo->SetFloat(gSlowMoSpeed);
     delete pSlowMo;
 
     ConfigEntry* pMaxTargets = cfg->Bind("MaxTargets", 4, "Settings");
-    pMaxTargets->Clamp(1, 4);
     gMaxTargets = pMaxTargets->GetInt();
+    if (gMaxTargets < 1) gMaxTargets = 1;
+    if (gMaxTargets > 4) gMaxTargets = 4;
+    pMaxTargets->SetInt(gMaxTargets);
     delete pMaxTargets;
 
     ConfigEntry* pDuration = cfg->Bind("DurationSeconds", 5, "Settings");
-    pDuration->Clamp(1, 15);
     int durationSec = pDuration->GetInt();
+    if (durationSec < 1) durationSec = 1;
+    if (durationSec > 15) durationSec = 15;
+    pDuration->SetInt(durationSec);
     delete pDuration;
 
     ConfigEntry* pRadius = cfg->Bind("ScanRadius", 55.0f, "Settings");
-    pRadius->Clamp(15.0f, 120.0f);
     gScanRadius = pRadius->GetFloat();
+    if (gScanRadius < 15.0f) gScanRadius = 15.0f;
+    if (gScanRadius > 120.0f) gScanRadius = 120.0f;
+    pRadius->SetFloat(gScanRadius);
     delete pRadius;
 
     ConfigEntry* pWidget = cfg->Bind("HudWidgetID", 37, "Settings");
-    pWidget->Clamp(1, 200);
     gHudWidgetID = pWidget->GetInt();
+    if (gHudWidgetID < 1) gHudWidgetID = 1;
+    if (gHudWidgetID > 200) gHudWidgetID = 200;
+    pWidget->SetInt(gHudWidgetID);
     delete pWidget;
 
     cfg->Save();
 
-    // Calculate exact 10ms game-time ticks for real-time seconds at current slow-mo speed
     float realMsPerTick = 10.0f / gSlowMoSpeed;
     gDurationTicks = (int)((durationSec * 1000.0f) / realMsPerTick);
     if (gDurationTicks < 10) gDurationTicks = 10;
@@ -75,22 +84,13 @@ static void TryInitCleoBridge()
     }
 }
 
-extern "C" void OnModPreLoad()
+ON_MOD_PRELOAD()
 {
     logger->SetTag("Deadeye64");
 }
 
-extern "C" void OnModLoad()
+ON_MOD_LOAD()
 {
     LoadDeadeyeConfig();
     TryInitCleoBridge();
-}
-
-extern "C" void OnAllModsLoaded()
-{
-    TryInitCleoBridge();
-    if (!gOpcodeRegistered)
-    {
-        logger->Error("CLEO interface not found! Make sure libCLEOMod.so is installed.");
-    }
 }
